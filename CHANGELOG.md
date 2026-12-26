@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.b3
+
+- Licence added: GPL 2
+
 ## 0.1.b2
 
 - Long words, long names and big logo pictures fit on every page

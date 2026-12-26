@@ -28,6 +28,10 @@ Needs PHP 8.1 or newer with pdo_mysql, mbstring and gd, and MySQL 8 or MariaDB 1
 2. Upload everything inside `upload` over the old files.
 3. Open your site.
 
+## Licence
+
+GPL-2.0, see `LICENSE`. The fonts have their own licence (OFL), next to them in `assets/fonts`.
+
 ## nginx
 
 ```

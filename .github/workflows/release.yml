@@ -25,11 +25,11 @@ jobs:
           grep -qF "define('SITE', '$version')" site/index.php
           mkdir "$RUNNER_TEMP/zip"
           cp -r site "$RUNNER_TEMP/zip/upload"
-          cp CHANGELOG.md "$RUNNER_TEMP/zip/"
+          cp CHANGELOG.md LICENSE "$RUNNER_TEMP/zip/"
           # the pictures in the readme are only for GitHub
           sed '/<!-- github -->/,/<!-- \/github -->/d' README.md > "$RUNNER_TEMP/zip/README.md"
           # index.php goes last, so an update starts when the other files are there
-          (cd "$RUNNER_TEMP/zip" && zip -qrD "$zip_file" README.md CHANGELOG.md upload -x upload/index.php && zip -q "$zip_file" upload/index.php)
+          (cd "$RUNNER_TEMP/zip" && zip -qrD "$zip_file" README.md CHANGELOG.md LICENSE upload -x upload/index.php && zip -q "$zip_file" upload/index.php)
           # release notes: this version's section of the changelog
           awk -v h="## $version" '{ sub(/\r$/, "") } $0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" "$zip_file" --verify-tag --title "Daybook $version" --notes-file "$RUNNER_TEMP/notes.md"
