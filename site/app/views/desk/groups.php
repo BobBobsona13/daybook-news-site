@@ -1,0 +1,20 @@
+<?php
+use News\Pages\Parts;
+use News\Site\{Rights, Sections};
+
+$kind = $g['kind'] ?? '';
+$mine = Rights::of(app()->me);
+$v = $typed ? ['name' => $typed['name'] ?? '', 'label' => isset($typed['label']), 'some' => ($typed['where'] ?? '') === 'some', 'rights' => (array) ($typed['rights'] ?? []), 'in' => array_map('intval', (array) ($typed['sections'] ?? []))]
+    : ['name' => $g['name'] ?? '', 'label' => (bool) ($g['label'] ?? 1), 'some' => (bool) ($g['limited'] ?? 0), 'rights' => $has, 'in' => $in];
+$off = $may ? '' : ' disabled';
+?>
+<div class="two"><ul class="groups"><?php foreach ($all as $x) { ?><li><a href="<?= e(url('/desk/groups', ['id' => $x['id']])) ?>"<?= $g && $x['id'] === $g['id'] ? ' class="on" aria-current="true"' : '' ?>><b><?= e($x['name']) ?></b><span><?= $x['kind'] === 'visitor' ? '' : number_format($x['kind'] === 'member' ? $members : $x['people']) ?></span></a></li><?php } ?></ul>
+<div class="sheet"><form class="sheet" method="post" action="<?= e(url('/desk/groups')) ?>" id="group"><?= form_key() ?><input type="hidden" name="id" value="<?= $g['id'] ?? 0 ?>"><fieldset class="sheet"<?= $off ?>>
+<div class="pair"><?= Parts::field('Name', 'name', $v['name'], 'required maxlength="40"') ?><?php if (!in_array($kind, ['visitor', 'member'], true)) { ?><div class="field"><span>Label next to the name</span><p class="show"><?= Parts::flip('Show it', 'label', $v['label']) ?><span class="who"><b><?= e(me()['name']) ?></b><span class="badge"><?= e($v['name'] ?: 'Name') ?></span></span></p></div><?php } ?></div>
+<div><h2>May do</h2><?php if ($kind === 'admin') { ?><p class="hint first">Admins may do everything.</p><?php } elseif ($kind === 'visitor') { ?><p class="hint first">People who are not signed in. They can read.</p><?php } ?>
+<div class="rights"><?php foreach (Rights::ALL as $h => $l) {
+    if ($kind === 'visitor' || $kind === 'admin') $l = array_intersect_key($l, ['no_ads' => 1]);
+    if (!$l) continue; ?><fieldset><h3><?= $h ?></h3><?php foreach ($l as $k => $n) echo Parts::tick($n, 'rights[]', in_array($k, $v['rights'], true), $k, $k === 'no_ads' || ($mine[$k] ?? false) === true || ($v['some'] && isset($mine[$k])) ? '' : 'disabled'); ?></fieldset><?php } ?></div></div>
+<?php if ($kind === '') { ?><fieldset class="where"><h2>Where</h2><?= Parts::dot('All sections', 'where', 'all', !$v['some'], 'data-show="all"') . Parts::dot('Only some sections', 'where', 'some', $v['some'], 'data-show="some"') ?><div class="ticks" data-for="some"><?php foreach (Sections::all() as $s) echo Parts::tick(e($s['name']), 'sections[]', in_array($s['id'], $v['in'], true), (string) $s['id']); ?></div></fieldset><?php } ?>
+<?php if ($may) { ?><div class="save two"><button class="btn solid" name="do" value="save"><?= $g ? 'Save' : 'Add' ?></button><?php if ($g && $kind === '') { ?><button class="btn" name="do" value="delete" formnovalidate data-ask="Delete this group?">Delete</button><?php } ?></div><?php } else { ?><p class="hint">This group may do things you may not, so you cannot change it.</p><?php } ?></fieldset></form>
+<?php if ($g && in_array($kind, ['', 'admin'], true)) { ?><form method="post" class="team-list" action="<?= e(url('/desk/groups')) ?>"><?= form_key() ?><input type="hidden" name="id" value="<?= $g['id'] ?>"><h2><?= count_words($g['people'], 'person', 'people') ?></h2><ul class="people"><?php foreach ($people as $p) { ?><li><a href="<?= e(url("/desk/member/$p[id]")) ?>"><?= e($p['name']) ?></a><?php if ($may && can('give_groups') && !($kind === 'admin' && $p['id'] === (int) setting('founder'))) { ?><button name="do" value="out-<?= $p['id'] ?>" aria-label="Remove <?= e($p['name']) ?>">Remove</button><?php } ?></li><?php } ?></ul><?php if ($may && can('give_groups')) { ?><div class="find"><input name="who" value="<?= e($who) ?>" aria-label="Name or email" placeholder="Name or email" autocomplete="off"><button class="btn" name="do" value="add"><?= Parts::icon('plus', 16) ?>Add</button></div><?php } ?></form><?php } ?></div></div>

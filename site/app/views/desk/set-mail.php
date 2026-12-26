@@ -1,0 +1,6 @@
+<?php use News\Pages\Parts; $g = fn (string $k) => is_string($typed[$k] ?? null) ? $typed[$k] : setting($k); ?>
+<form method="post" class="sheet wide" action="<?= e(url('/desk/settings/mail')) ?>"><?= form_key() ?>
+<?= Parts::field('Mails come from', 'mail_from', $g('mail_from'), 'required maxlength="190"', 'email') ?>
+<fieldset class="field"><legend>Send with</legend><?= Parts::dot('The mail of this server', 'mail_how', 'mail', $g('mail_how') !== 'smtp', 'data-show="mail"') . Parts::dot('SMTP', 'mail_how', 'smtp', $g('mail_how') === 'smtp', 'data-show="smtp"') ?></fieldset>
+<div class="sheet" data-for="smtp"><div class="pair"><?= Parts::field('Server', 'smtp_host', $g('smtp_host'), 'maxlength="190"') . Parts::field('Port', 'smtp_port', $g('smtp_port'), 'min="1" max="65535"', 'number') . Parts::field('User', 'smtp_user', $g('smtp_user'), 'maxlength="190" autocomplete="off"') . Parts::field('Password', 'smtp_password', '', 'autocomplete="new-password"' . (setting('smtp_password') === '' ? '' : ' placeholder="Saved. Leave empty to keep it"'), 'password') . Parts::pick('Security', 'smtp_secure', ['tls' => 'TLS', 'starttls' => 'STARTTLS', 'none' => 'None'], $g('smtp_secure')) ?></div></div>
+<div class="save two"><button class="btn solid" name="do" value="save">Save</button><button class="btn" name="do" value="try">Save and send me a test</button></div></form>

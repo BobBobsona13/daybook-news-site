@@ -1,0 +1,3 @@
+<?php use News\Site\{Articles, Media}; ?>
+<div class="bar"><?php if (!$a['binned'] && Articles::mayWrite($a)) { ?><form method="post" action="<?= e(url("/desk/version/$v[id]")) ?>"><?= form_key() ?><button class="btn solid">Use this version</button></form><?php } ?><a class="btn" href="<?= e(url("/desk/write/$a[id]/versions")) ?>">All versions</a></div>
+<article class="old s-<?= $d['section'] ?>"><h1><?= e($d['headline']) ?></h1><p class="deck"><?= e($d['deck']) ?></p><?php if ($lead) { ?><figure class="fig"><div class="pic"><?= Media::img($lead, '760px') ?></div></figure><?php } ?><div class="body"><?= $body ?></div></article>

@@ -1,0 +1,1 @@
+<section class="has-said"><h2>Comments</h2><ol><?php foreach ($talks as $c) { ?><li class="s-<?= $c['section'] ?>"><p class="words"><?= e(short($c['text'], 260)) ?></p><p class="meta"><a class="sec" href="<?= e(url("/comment/$c[id]")) ?>"><?= e($c['headline']) ?></a><?= stamp($c['made']) ?></p></li><?php } ?></ol></section>

@@ -1,0 +1,5 @@
+/site/config.php
+/site/data/*
+!/site/data/.htaccess
+/site/media/*
+!/site/media/.htaccess
